@@ -1,0 +1,111 @@
+name: Patch bank loader
+
+on:
+  push:
+    paths:
+      - 'bank-party.js'
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Patch index.html
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          t = p.read_text(encoding='utf-8')
+          changed = False
+
+          if 'window.BANKS' not in t:
+              anchor = "<script>\n// ===================== 题库数据"
+              loader = ('<script>window.BANKS=window.BANKS||[];</script>\n'
+                        '<script src="bank-party.js" onerror="void 0"></script>\n'
+                        '<script src="bank-extra-1.js" onerror="void 0"></script>\n'
+                        '<script src="bank-extra-2.js" onerror="void 0"></script>\n'
+                        '<script src="bank-extra-3.js" onerror="void 0"></script>\n')
+              if anchor in t:
+                  t = t.replace(anchor, loader + anchor, 1)
+                  changed = True
+              else:
+                  print('anchor1 missing')
+                  raise SystemExit(1)
+
+          if 'id="extra-types"' not in t:
+              tail_old = '    <div class="mt-8 text-xs text-gray-400 text-center">本地存储错题，清除缓存会丢失错题记录</div>'
+              tail_new = '    <div id="extra-types" class="mt-3 space-y-3"></div>\n' + tail_old
+              if tail_old in t:
+                  t = t.replace(tail_old, tail_new, 1)
+                  changed = True
+              else:
+                  print('anchor2 missing')
+                  raise SystemExit(1)
+
+          sw_old = "  else if(tp==='wrong') currentBank = [...wrongList];"
+          if 'window.BANKS||[]).find' not in t:
+              if sw_old in t:
+                  t = t.replace(sw_old, sw_old + "\n  else { const b=(window.BANKS||[]).find(function(x){return x.id===tp;}); if(b) currentBank=[...b.items]; }", 1)
+                  changed = True
+              else:
+                  print('anchor3 missing')
+                  raise SystemExit(1)
+
+          if 'some(function(b){return b.id===currentType;})' not in t:
+              old_lb = "(currentType==='chain')"
+              new_lb = "(currentType==='chain'||(window.BANKS||[]).some(function(b){return b.id===currentType;}))"
+              if old_lb in t:
+                  t = t.replace(old_lb, new_lb, 1)
+                  changed = True
+              else:
+                  print('anchor4 missing')
+                  raise SystemExit(1)
+
+          fin_old = 'refreshWrongCount();\n</script>'
+          if 'function renderExtraBanks' not in t:
+              fin_new = '''refreshWrongCount();
+
+          function renderExtraBanks(){
+            var box=document.getElementById('extra-types');
+            if(!box) return;
+            box.innerHTML='';
+            (window.BANKS||[]).forEach(function(b){
+              var btn=document.createElement('button');
+              btn.className='w-full text-white py-3 rounded-lg font-medium '+(b.color||'bg-indigo-600');
+              btn.innerText=(b.emoji?b.emoji+' ':'')+b.title+'（共'+b.items.length+'题）';
+              btn.onclick=function(){switchType(b.id);};
+              box.appendChild(btn);
+            });
+          }
+          renderExtraBanks();
+          </script>'''
+              if fin_old in t:
+                  t = t.replace(fin_old, fin_new, 1)
+                  changed = True
+              else:
+                  print('anchor5 missing')
+                  raise SystemExit(1)
+
+          if changed:
+              p.write_text(t, encoding='utf-8')
+              print('patched')
+          else:
+              print('already patched, nothing to do')
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "banks-bot"
+          git config user.email "bots@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git add -A
+          git commit -m "chore: 注入板块扩展加载器"
+          git push
