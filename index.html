@@ -36,6 +36,7 @@
         ❌ 错题本 <span id="wrong-count">0</span> 道
       </button>
     </div>
+    <div id="extra-types" class="mt-3 space-y-3"></div>
     <div class="mt-8 text-xs text-gray-400 text-center">本地存储错题，清除缓存会丢失错题记录</div>
   </div>
 
@@ -70,6 +71,11 @@
   </div>
 </div>
 
+<script>window.BANKS=window.BANKS||[];</script>
+<script src="bank-party.js" onerror="void 0"></script>
+<script src="bank-extra-1.js" onerror="void 0"></script>
+<script src="bank-extra-2.js" onerror="void 0"></script>
+<script src="bank-extra-3.js" onerror="void 0"></script>
 <script>
 // ===================== 题库数据 =====================
 // 原文档 单选1‑60
@@ -278,6 +284,7 @@ function switchType(tp){
   else if(tp==='case') currentBank = [...caseList];
   else if(tp==='chain') currentBank = [...chainList];
   else if(tp==='wrong') currentBank = [...wrongList];
+  else { const b=(window.BANKS||[]).find(function(x){return x.id===tp;}); if(b) currentBank=[...b.items]; }
   currentIdx = 0;
   document.getElementById("home-page").classList.add('hidden');
   document.getElementById("quiz-page").classList.remove('hidden');
@@ -321,7 +328,7 @@ function renderQuestion(){
     }
   }
   const labelMap = {single:"单选题",multi:"多选题",case:"案例题",chain:"产业链题",wrong:"错题"};
-  document.getElementById("q-type-label").innerText = (currentType==='chain') ? (item.ans.length>1?"多选题":"单选题") : labelMap[currentType];
+  document.getElementById("q-type-label").innerText = (currentType==='chain'||(window.BANKS||[]).some(function(b){return b.id===currentType;})) ? (item.ans.length>1?"多选题":"单选题") : labelMap[currentType];
 }
 
 function showAnswer(){
@@ -361,6 +368,20 @@ function addWrong(){
 }
 
 refreshWrongCount();
+
+function renderExtraBanks(){
+  var box=document.getElementById('extra-types');
+  if(!box) return;
+  box.innerHTML='';
+  (window.BANKS||[]).forEach(function(b){
+    var btn=document.createElement('button');
+    btn.className='w-full text-white py-3 rounded-lg font-medium '+(b.color||'bg-indigo-600');
+    btn.innerText=(b.emoji?b.emoji+' ':'')+b.title+'（共'+b.items.length+'题）';
+    btn.onclick=function(){switchType(b.id);};
+    box.appendChild(btn);
+  });
+}
+renderExtraBanks();
 </script>
 </body>
 </html>
