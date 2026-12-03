@@ -1,0 +1,48 @@
+name: seed-progress
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch page
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'chengyu/index.html'
+          s = io.open(p, encoding='utf-8').read()
+          if 'SEED_LEARNED' in s:
+              print('already patched')
+              raise SystemExit(0)
+          anchor = '/* \u8c03\u5ea6\uff1a\u6839\u636e\u638c\u63e1\u5ea6\u63a8\u8fdb stage */'
+          if anchor not in s:
+              print('anchor missing')
+              raise SystemExit(1)
+          seed = '\n'.join([
+              '/* ===== \u521d\u59cb\u8fdb\u5ea6\uff1a\u5df2\u5b66 260 \u8bcd\uff08\u987a\u5e8f\u524d 260 \u5f20\uff09 ===== */',
+              'const SEED_LEARNED=260;',
+              '(function seedProgress(){',
+              '  if(Object.keys(state).length) return;',
+              '  const t=today();',
+              '  CARDS.slice(0,SEED_LEARNED).forEach(function(c,i){',
+              '    state[c.id]={stage:2,next:addDays(t,(i%7)+1),last:addDays(t,-1),wrong:0,known:3,hist:[],seeded:true};',
+              '  });',
+              '  save();',
+              '})();',
+              '',
+              ''
+          ])
+          s = s.replace(anchor, seed + anchor, 1)
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('patched, size=', len(s))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add chengyu/index.html
+          git commit -m "seed 260 words progress" || echo no-change
+          git push || echo push-skip
