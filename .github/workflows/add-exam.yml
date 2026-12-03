@@ -1,4 +1,4 @@
-name: add-exam-qs
+name: add-exam
 on:
   push:
     branches: [main]
@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: insert
         run: |
           python3 - <<'PY'
@@ -19,7 +21,7 @@ jobs:
           e='chengyu/_exam_extra.js'
           s=io.open(p,encoding='utf-8').read()
           extra=io.open(e,encoding='utf-8').read().strip()
-          if 'id:"ex03"' in s or "id:'ex03'" in s:
+          if 'ex03' in s:
               print('already added, skip'); raise SystemExit(0)
           i=s.find('const EXAM_BANK=[')
           j=s.find('\n];', i)
@@ -34,4 +36,5 @@ jobs:
           git config user.email actions@github.com
           git add -A chengyu
           git commit -m "add exam questions ex03 ex04" || echo no-change
-          git push || echo push-skip
+          git pull --rebase origin main || true
+          git push || (git pull --rebase origin main && git push)
