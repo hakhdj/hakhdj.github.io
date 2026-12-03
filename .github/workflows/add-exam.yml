@@ -1,0 +1,37 @@
+name: add-exam-qs
+on:
+  push:
+    branches: [main]
+    paths: ["chengyu/_exam_extra.js"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: insert
+        run: |
+          python3 - <<'PY'
+          import io, os
+          p='chengyu/index.html'
+          e='chengyu/_exam_extra.js'
+          s=io.open(p,encoding='utf-8').read()
+          extra=io.open(e,encoding='utf-8').read().strip()
+          if 'id:"ex03"' in s or "id:'ex03'" in s:
+              print('already added, skip'); raise SystemExit(0)
+          i=s.find('const EXAM_BANK=[')
+          j=s.find('\n];', i)
+          if i<0 or j<0:
+              print('anchor missing'); raise SystemExit(1)
+          s=s[:j]+extra+s[j:]
+          io.open(p,'w',encoding='utf-8').write(s)
+          os.remove(e)
+          print('inserted, size', len(s))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A chengyu
+          git commit -m "add exam questions ex03 ex04" || echo no-change
+          git push || echo push-skip
