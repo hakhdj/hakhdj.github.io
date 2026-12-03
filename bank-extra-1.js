@@ -1,11 +1,10 @@
 (function(){
   var css = [
-    ':root{--ink:#0f172a;--muted:#64748b;--brand:#4f46e5;--brand2:#7c3aed;}',
+    ':root{--ink:#0f172a;--muted:#64748b;--brand:#4f46e5;}',
     'body{background:radial-gradient(900px 480px at 50% -12%,#e5eaff 0%,#f3f6ff 42%,#faf7ff 100%) !important;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;}',
     '#app{max-width:560px !important;margin:0 auto;box-shadow:0 14px 50px rgba(79,70,229,.10);}',
     '.hk-hero{position:relative;margin:-20px -20px 18px !important;padding:30px 22px 24px !important;background:linear-gradient(135deg,#4f46e5 0%,#6d28d9 55%,#9333ea 100%);color:#fff !important;border-radius:0 0 26px 26px;text-align:left !important;border:0 !important;overflow:hidden;}',
     '.hk-hero:before{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-110px;background:rgba(255,255,255,.18);border-radius:50%;}',
-    '.hk-hero:after{content:"";position:absolute;width:150px;height:150px;right:-30px;bottom:-95px;background:rgba(255,255,255,.10);border-radius:50%;}',
     '.hk-hero h1{color:#fff !important;font-size:21px !important;font-weight:700;letter-spacing:.4px;}',
     '.hk-hero p{color:rgba(255,255,255,.78) !important;font-size:12.5px !important;margin-top:8px !important;line-height:1.6;}',
     '.hk-stats{display:flex;gap:10px;margin-top:16px;position:relative;z-index:2;}',
@@ -19,7 +18,7 @@
     '#quiz-page{padding-top:18px !important;}',
     '#page-info{background:#eef2ff;color:#4f46e5 !important;font-weight:600;padding:4px 11px;border-radius:999px;font-size:12px !important;}',
     '#quiz-page > .flex.justify-between{margin-bottom:14px !important;}',
-    '#quiz-page > .flex.justify-between button{color:#4f46e5 !important;font-weight:600;font-size:14px;}',
+    '#quiz-page > .flex.justify-between button{background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;color:#4f46e5 !important;font-weight:600;font-size:14px;}',
     '#q-type-label{display:inline-block;background:#f1f5ff;color:#6366f1 !important;font-size:11.5px !important;padding:3px 9px;border-radius:7px;font-weight:600;}',
     '#question-title{font-size:17px !important;line-height:1.85 !important;color:#111827;font-weight:600;margin-top:12px !important;}',
     '.option-item{background:#f9faff !important;border:1.4px solid #e7ecf9 !important;border-radius:14px !important;padding:14px 15px !important;font-size:15px;line-height:1.65;color:#1f2937;transition:.15s;}',
@@ -31,34 +30,32 @@
     '#ans-text{color:#047857;font-weight:700;letter-spacing:1px;}',
     '#ans-desc{color:#475569;line-height:1.75;}',
     '#show-ans-btn{background:linear-gradient(135deg,#4f46e5,#7c3aed) !important;color:#fff !important;border:0 !important;border-radius:13px !important;padding:12px 0 !important;font-weight:600;box-shadow:0 8px 20px rgba(79,70,229,.25);}',
-    '#quiz-page .flex button:not(#show-ans-btn){border-radius:13px !important;border:1.3px solid #e5e9f4 !important;background:#fff !important;color:#334155 !important;padding:11px 0 !important;font-weight:600;font-size:14px;}',
+    '#quiz-page .flex button:not(#show-ans-btn){border-radius:13px !important;border:1.3px solid #e5e9f4 !important;background:#fff !important;color:#334155 !important;padding:11px 16px !important;font-weight:600;font-size:14px;}',
     '#quiz-page .flex button:not(#show-ans-btn):hover{border-color:#c7d2fe !important;color:#4f46e5 !important;}'
   ].join('\n');
   var st=document.createElement('style'); st.id='hk-theme'; st.textContent=css;
   (document.head||document.documentElement).appendChild(st);
 
-  var MAP={'bg-blue-600':'#2563eb','bg-teal-600':'#0d9488','bg-amber-600':'#d97706','bg-indigo-600':'#4f46e5','bg-rose-600':'#e11d48','bg-purple-600':'#9333ea','bg-cyan-600':'#0891b2','bg-emerald-600':'#059669','bg-sky-600':'#0284c7'};
+  var MAP={'bg-blue-600':'#3b82f6','bg-teal-600':'#14b8a6','bg-amber-600':'#f59e0b','bg-indigo-600':'#6366f1','bg-rose-600':'#f43f5e','bg-purple-600':'#a855f7','bg-cyan-600':'#06b6d4','bg-emerald-600':'#10b981','bg-sky-600':'#0ea5e9'};
   function accent(btn){
     var cls=(btn.className||'').split(/\s+/);
     for(var i=0;i<cls.length;i++){ if(MAP[cls[i]]) return MAP[cls[i]]; }
-    return '#6366f1';
+    return '#818cf8';
   }
   function paint(){
     var home=document.getElementById('home-page'); if(!home) return;
-    var btns=home.querySelectorAll('button');
-    Array.prototype.forEach.call(btns,function(b){
-      b.style.borderLeft='4px solid '+accent(b);
-      b.style.borderRadius='16px';
+    Array.prototype.forEach.call(home.querySelectorAll('button'),function(b){
+      b.style.setProperty('border-left','4px solid '+accent(b),'important');
+      b.style.setProperty('border-radius','16px','important');
     });
     var header=home.firstElementChild;
     if(header && !header.classList.contains('hk-hero')){
       header.classList.add('hk-hero');
       var h1=header.querySelector('h1'); if(h1) h1.textContent='业务经理岗 · 刷题室';
       var p=header.querySelector('p'); if(p) p.textContent='网盘原题提炼 ｜ 板块化刷题 ｜ 错题本自动记录';
-      var total=0, banks=0;
+      var total=0;
       try{ total=(typeof singleList!=='undefined'?singleList.length:0)+(typeof multiList!=='undefined'?multiList.length:0)+(typeof caseList!=='undefined'?caseList.length:0)+(typeof chainList!=='undefined'?chainList.length:0); }catch(e){}
-      try{ (window.BANKS||[]).forEach(function(b){total+=b.items.length;banks++;}); }catch(e){}
-      if(banks>0) total+=0;
+      try{ (window.BANKS||[]).forEach(function(b){total+=b.items.length;}); }catch(e){}
       var extra=document.getElementById('extra-types');
       var chips=extra?extra.querySelectorAll('button').length:0;
       var box=document.createElement('div'); box.className='hk-stats';
