@@ -42,6 +42,19 @@
     for(var i=0;i<cls.length;i++){ if(MAP[cls[i]]) return MAP[cls[i]]; }
     return '#818cf8';
   }
+  function total(){ var t=0;
+    try{ t=(typeof singleList!=='undefined'?singleList.length:0)+(typeof multiList!=='undefined'?multiList.length:0)+(typeof caseList!=='undefined'?caseList.length:0)+(typeof chainList!=='undefined'?chainList.length:0); }catch(e){}
+    try{ (window.BANKS||[]).forEach(function(b){t+=b.items.length;}); }catch(e){}
+    return t;
+  }
+  function chips(){ var e=document.getElementById('extra-types'); return e?e.querySelectorAll('button').length:0; }
+  function updateStats(){
+    var b=document.querySelectorAll('.hk-stat b');
+    if(b[0]) b[0].textContent=total();
+    if(b[1]) b[1].textContent=5+chips();
+  }
+  window.__hkUpdateStats=updateStats;
+
   function paint(){
     var home=document.getElementById('home-page'); if(!home) return;
     Array.prototype.forEach.call(home.querySelectorAll('button'),function(b){
@@ -53,13 +66,8 @@
       header.classList.add('hk-hero');
       var h1=header.querySelector('h1'); if(h1) h1.textContent='业务经理岗 · 刷题室';
       var p=header.querySelector('p'); if(p) p.textContent='网盘原题提炼 ｜ 板块化刷题 ｜ 错题本自动记录';
-      var total=0;
-      try{ total=(typeof singleList!=='undefined'?singleList.length:0)+(typeof multiList!=='undefined'?multiList.length:0)+(typeof caseList!=='undefined'?caseList.length:0)+(typeof chainList!=='undefined'?chainList.length:0); }catch(e){}
-      try{ (window.BANKS||[]).forEach(function(b){total+=b.items.length;}); }catch(e){}
-      var extra=document.getElementById('extra-types');
-      var chips=extra?extra.querySelectorAll('button').length:0;
       var box=document.createElement('div'); box.className='hk-stats';
-      box.innerHTML='<div class="hk-stat"><b>'+total+'</b><span>总题量</span></div><div class="hk-stat"><b>'+(5+chips)+'</b><span>个板块</span></div><div class="hk-stat"><b id="hk-wrong-stat">-</b><span>错题本</span></div>';
+      box.innerHTML='<div class="hk-stat"><b>'+total()+'</b><span>总题量</span></div><div class="hk-stat"><b>'+(5+chips())+'</b><span>个板块</span></div><div class="hk-stat"><b id="hk-wrong-stat">-</b><span>错题本</span></div>';
       header.appendChild(box);
     }
     try{
@@ -67,6 +75,21 @@
       var el=document.getElementById('hk-wrong-stat'); if(el) el.textContent=w.length;
     }catch(e){}
   }
-  window.addEventListener('load',function(){ paint(); setTimeout(paint,300); });
+
+  function loadAdmin(){
+    if(window.__hkLoadedAdmin) return; window.__hkLoadedAdmin=true;
+    var s=document.createElement('script');
+    s.src='bank-admin.js';
+    s.onload=function(){
+      try{
+        if(window.renderExtraBanks) window.renderExtraBanks();
+        paint(); updateStats();
+      }catch(e){}
+    };
+    s.onerror=function(){};
+    (document.body||document.documentElement).appendChild(s);
+  }
+
+  window.addEventListener('load',function(){ paint(); setTimeout(paint,300); setTimeout(loadAdmin,120); });
   try{ if(document.readyState!=='loading') setTimeout(paint,120); }catch(e){}
 })();
