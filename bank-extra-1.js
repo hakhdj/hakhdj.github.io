@@ -76,9 +76,19 @@
     }catch(e){}
   }
 
+  function normalize(){
+    (window.BANKS||[]).forEach(function(b){
+      if(b && typeof b.title==='string'){
+        b.title=b.title.replace(/[（(]?[\s]*\d+[\s]*题[）)]?$/,'').replace(/[（(]?[\s]*\d+[\s]*道[）)]?$/,'').trim();
+        if(b.title.indexOf('共')>-1){ b.title=b.title.replace(/（共[^）]*）/,'').trim(); }
+      }
+    });
+  }
+  window.__hkNormalize=normalize;
+
   function loadSeq(list,i){
     i=i||0;
-    if(i>=list.length){ try{ if(window.renderExtraBanks) window.renderExtraBanks(); paint(); updateStats(); }catch(e){} return; }
+    if(i>=list.length){ try{ normalize(); if(window.renderExtraBanks) window.renderExtraBanks(); paint(); updateStats(); }catch(e){} return; }
     var s=document.createElement('script');
     s.src=list[i];
     s.onload=function(){ loadSeq(list,i+1); };
