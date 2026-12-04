@@ -76,20 +76,21 @@
     }catch(e){}
   }
 
-  function loadAdmin(){
-    if(window.__hkLoadedAdmin) return; window.__hkLoadedAdmin=true;
+  function loadSeq(list,i){
+    i=i||0;
+    if(i>=list.length){ try{ if(window.renderExtraBanks) window.renderExtraBanks(); paint(); updateStats(); }catch(e){} return; }
     var s=document.createElement('script');
-    s.src='bank-admin.js';
-    s.onload=function(){
-      try{
-        if(window.renderExtraBanks) window.renderExtraBanks();
-        paint(); updateStats();
-      }catch(e){}
-    };
-    s.onerror=function(){};
+    s.src=list[i];
+    s.onload=function(){ loadSeq(list,i+1); };
+    s.onerror=function(){ loadSeq(list,i+1); };
     (document.body||document.documentElement).appendChild(s);
   }
 
-  window.addEventListener('load',function(){ paint(); setTimeout(paint,300); setTimeout(loadAdmin,120); });
+  window.addEventListener('load',function(){
+    paint(); setTimeout(paint,300);
+    if(window.__hkLoadedAdmin) return;
+    window.__hkLoadedAdmin=true;
+    setTimeout(function(){ loadSeq(['bank-admin.js','bank-admin2.js']); },120);
+  });
   try{ if(document.readyState!=='loading') setTimeout(paint,120); }catch(e){}
 })();
