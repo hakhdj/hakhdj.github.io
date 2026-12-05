@@ -1,0 +1,44 @@
+name: add-groups
+on:
+  push:
+    branches: [main]
+    paths: ["chengyu/_groups_extra.js"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: insert
+        run: |
+          python3 - <<'PY'
+          import io, os, re
+          p='chengyu/index.html'; e='chengyu/_groups_extra.js'
+          s=io.open(p,encoding='utf-8').read()
+          extra=io.open(e,encoding='utf-8').read().strip()
+          nums=re.findall(r'\[([0-9]{3}),', extra)
+          if not nums:
+              print('no group nums'); raise SystemExit(1)
+          if all(('['+n+',[') in s for n in nums):
+              print('already added, skip'); raise SystemExit(0)
+          i=s.find('const GROUPS=[[')
+          j=s.find('\n', i)
+          line=s[i:j]
+          if not line.endswith(',[]]];'):
+              print('unexpected tail:', line[-12:]); raise SystemExit(1)
+          newline=line[:-2]+','+extra+'];'
+          s=s[:i]+newline+s[j:]
+          io.open(p,'w',encoding='utf-8').write(s)
+          os.remove(e)
+          print('inserted groups', nums, 'size', len(s))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A chengyu
+          git commit -m "add class-note groups" || echo no-change
+          git pull --rebase origin main || true
+          git push || (git pull --rebase origin main && git push)
