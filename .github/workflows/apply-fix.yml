@@ -1,0 +1,40 @@
+name: apply-fix
+on:
+  push:
+    branches: [main]
+    paths: ["chengyu/_fix.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply
+        run: |
+          python3 - <<'PY'
+          import io, os
+          p='chengyu/index.html'; f='chengyu/_fix.txt'
+          s=io.open(p,encoding='utf-8').read()
+          rules=[l for l in io.open(f,encoding='utf-8').read().split('\n') if '|||' in l]
+          done=0; miss=0
+          for r in rules:
+              old,new=r.split('|||',1)
+              if old not in s:
+                  miss+=1; print('NOT FOUND:', old[:40]); continue
+              s=s.replace(old,new,1); done+=1
+          print('fixed',done,'miss',miss)
+          if done==0:
+              print('nothing applied'); raise SystemExit(1)
+          io.open(p,'w',encoding='utf-8').write(s)
+          os.remove(f)
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A chengyu
+          git commit -m "apply content fixes" || echo no-change
+          git pull --rebase origin main || true
+          git push || (git pull --rebase origin main && git push)
