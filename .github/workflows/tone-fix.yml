@@ -1,0 +1,44 @@
+name: tone-fix
+on:
+  push:
+    branches: [main]
+    paths: ["chengyu/_tone_fix.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: apply tone rules
+        run: |
+          python3 - <<'PY'
+          import io, os, re, json
+          p='chengyu/index.html'; f='chengyu/_tone_fix.json'
+          s=io.open(p,encoding='utf-8').read()
+          rules=json.load(io.open(f,encoding='utf-8'))
+          pat=re.compile(r'\["([^"]+)","([^"]*)","([^"]*)","(褒|贬|中)"\]')
+          changed=[0]
+          def rep(m):
+              w,m1,x,t=m.group(1),m.group(2),m.group(3),m.group(4)
+              for tw,pre,nt in rules:
+                  if w==tw and m1.startswith(pre):
+                      if t!=nt: changed[0]+=1
+                      return f'["{w}","{m1}","{x}","{nt}"]'
+              return m.group(0)
+          s=pat.sub(rep,s)
+          print('changed',changed[0])
+          if changed[0]==0:
+              print('nothing applied'); raise SystemExit(1)
+          io.open(p,'w',encoding='utf-8').write(s)
+          os.remove(f)
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A chengyu
+          git commit -m "fix: 感情色彩标注校正" || echo no-change
+          git pull --rebase origin main || true
+          git push || (git pull --rebase origin main && git push)
