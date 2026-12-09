@@ -20,7 +20,8 @@
     if (!fab || !home) return false;
     if (fab.parentNode !== home) {
       fab.innerHTML = '<span style="font-size:19px">🎴</span><span style="flex:1">辅导员·填词背诵（30 条 · 可标重点）</span><span style="color:#a855f7;font-size:13px;font-weight:500">进入</span>';
-      home.appendChild(fab);
+      var anchor = home.querySelector('.mt-8');
+      if (anchor) home.insertBefore(fab, anchor); else home.appendChild(fab);
     }
     return true;
   }
