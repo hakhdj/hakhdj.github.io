@@ -100,7 +100,7 @@
     paint(); setTimeout(paint,300);
     if(window.__hkLoadedAdmin) return;
     window.__hkLoadedAdmin=true;
-    setTimeout(function(){ loadSeq(['bank-admin.js','bank-admin2.js','bank-misxingce.js','bank-wrong-add.js','bank-changshi.js','bank-counselor.js','bank-review-ui.js']); },120);
+    setTimeout(function(){ loadSeq(['bank-admin.js','bank-admin2.js','bank-misxingce.js','bank-wrong-add.js','bank-wrong-add2.js','bank-changshi.js','bank-counselor.js','bank-review-ui.js']); },120);
   });
   try{ if(document.readyState!=='loading') setTimeout(paint,120); }catch(e){}
 })();
