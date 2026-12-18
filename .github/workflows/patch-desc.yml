@@ -1,0 +1,24 @@
+name: patch-desc
+on:
+  push:
+    paths:
+      - chengyu/_patch.py
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply patch
+        run: |
+          if [ ! -f chengyu/_patch.py ]; then echo "patch file absent, skip"; exit 0; fi
+          python3 chengyu/_patch.py chengyu/index.html
+          git config user.name "hakhdj"
+          git config user.email "hakhdj@users.noreply.github.com"
+          rm -f chengyu/_patch.py
+          git add -A chengyu/index.html chengyu/_patch.py
+          git commit -m "chore(chengyu): 释义清洗与感情色彩校正" || echo "nothing to commit"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && break || sleep 5
+          done
