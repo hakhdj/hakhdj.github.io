@@ -1,0 +1,29 @@
+name: push-index
+on:
+  push:
+    paths:
+      - .github/workflows/push-index.yml
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and validate
+        run: |
+          curl -fsSL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/Pi3f54VpRM" -o index.html
+          wc -c index.html
+          N=$(grep -o '"q":"' index.html | wc -l | tr -d ' ')
+          echo "questions=$N"
+          test "$N" -gt 140
+          grep -q 'currentBank.push(item)' index.html
+      - name: commit
+        run: |
+          git config user.name "hakhdj"
+          git config user.email "yyx_1473833194@qq.com"
+          git add index.html
+          git commit -m "错题测验：答错本轮重排再考、答对后 60 天再测" || echo nothing-to-commit
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main && git push origin HEAD:main && break || sleep 5
+          done
