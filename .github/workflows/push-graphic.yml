@@ -1,0 +1,30 @@
+name: push-graphic
+on:
+  push:
+    paths:
+      - '.github/workflows/push-graphic.yml'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: fetch-and-replace
+        run: |
+          set -e
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/bYORDGbQgI" -o index.html
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/Uxl14GWRrv" -o bank-extra-1.js
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/UMyeVsFq2h" -o bank-wrong-add4.js
+          test $(wc -c < index.html) -gt 50000
+          test $(wc -c < bank-wrong-add4.js) -gt 150000
+          grep -q 'q-img-wrap' index.html
+          grep -q 'bank-wrong-add4.js' bank-extra-1.js
+          grep -c '"img":"' bank-wrong-add4.js
+      - name: commit
+        run: |
+          git config user.name "hakhdj"
+          git config user.email "hakhdj@users.noreply.github.com"
+          git add index.html bank-extra-1.js bank-wrong-add4.js
+          git commit -m "add graphic reasoning wrong questions with images"
+          git push
