@@ -52,6 +52,10 @@
       <span class="text-sm text-gray-400" id="q-type-label">单选题</span>
       <h2 id="question-title" class="text-base font-semibold mt-2"></h2>
     </div>
+    <div id="q-img-wrap" class="hidden my-3">
+      <img id="q-img" class="w-full rounded-lg border border-slate-200" alt="题目配图" onclick="zoomImg()">
+      <div class="text-[11px] text-gray-400 mt-1">图看不清可以点一下图片放大</div>
+    </div>
     <div id="option-wrap" class="space-y-2 my-5"></div>
     <div id="case-content" class="hidden">
       <div class="bg-gray-50 p-3 rounded text-sm whitespace-pre-wrap" id="case-text"></div>
@@ -338,6 +342,13 @@ function renderQuestion(){
   document.getElementById("page-info").innerText = `${currentIdx+1}/${currentBank.length}`;
   document.getElementById("question-title").innerText = item.q;
 
+  const iw = document.getElementById("q-img-wrap");
+  const ii = document.getElementById("q-img");
+  if(iw && ii){
+    if(item.img){ ii.src = item.img; iw.classList.remove('hidden'); }
+    else { ii.removeAttribute('src'); iw.classList.add('hidden'); }
+  }
+
   const isMulti = item.ans && item.ans.length>1;
   const confirmBtn = document.getElementById("confirm-multi");
   if(isMulti){ confirmBtn.classList.remove('hidden'); } else { confirmBtn.classList.add('hidden'); }
@@ -358,12 +369,13 @@ function renderQuestion(){
     document.getElementById("case-content").classList.add('hidden');
     document.getElementById("option-wrap").classList.remove('hidden');
     const optWrap = document.getElementById("option-wrap");
+    optWrap.className = item.img ? "grid grid-cols-4 gap-2 my-4" : "space-y-2 my-5";
     optWrap.innerHTML = '';
     for(let k in item.opt){
       const div = document.createElement('div');
-      div.className = "option-item border p-3 rounded cursor-pointer";
+      div.className = item.img ? "option-item border p-2 rounded cursor-pointer text-center font-medium" : "option-item border p-3 rounded cursor-pointer";
       div.dataset.key = k;
-      div.innerHTML = `<span class="font-medium">${k}.</span> ${item.opt[k]}`;
+      div.innerHTML = item.img ? `${k}` : `<span class="font-medium">${k}.</span> ${item.opt[k]}`;
       if(isMulti){ div.onclick=function(){ togglePick(div,k); }; }
       else { div.onclick=function(){ pickOption(div,k); }; }
       optWrap.appendChild(div);
@@ -437,6 +449,16 @@ function showAnswer(){
   document.getElementById("show-ans-btn").innerText = "已展开答案解析";
 }
 
+function zoomImg(){
+  const box=document.getElementById('img-zoom');
+  const z=document.getElementById('zoom-img');
+  if(box.classList.contains('hidden')){
+    const src=document.getElementById('q-img').src;
+    if(!src) return;
+    z.src=src; box.classList.remove('hidden');
+  } else { box.classList.add('hidden'); }
+}
+
 function prevQuestion(){
   if(currentIdx>0){
     currentIdx--;
@@ -483,5 +505,9 @@ function renderExtraBanks(){
 }
 renderExtraBanks();
 </script>
+<div id="img-zoom" class="hidden fixed inset-0 bg-black/92 z-50 overflow-auto" onclick="zoomImg()">
+  <div class="text-white/80 text-xs text-center py-2">点任意处关闭 · 左右/上下滑动看图</div>
+  <img id="zoom-img" class="max-w-none rounded" style="width:190%" alt="放大图">
+</div>
 </body>
 </html>
