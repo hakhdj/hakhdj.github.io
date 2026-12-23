@@ -420,6 +420,10 @@ function recordResult(item, ok){
   if(!ok && currentType!=='wrong'){
     if(!wrongList.some(x=>x.q===item.q)){ wrongList.push(item); }
   }
+  if(!ok && currentType==='wrong' && currentBank.filter(x=>x.q===item.q).length<2){
+    currentBank.push(item); // 本轮末尾再考一次
+    document.getElementById("page-info").innerText = (currentIdx+1)+"/"+currentBank.length;
+  }
   localStorage.setItem("wrongList",JSON.stringify(wrongList));
   saveSrs();
   refreshWrongCount();
