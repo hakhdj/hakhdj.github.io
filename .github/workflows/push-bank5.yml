@@ -1,0 +1,28 @@
+name: push-bank5
+on:
+  push:
+    paths:
+      - '.github/workflows/push-bank5.yml'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: fetch-and-replace
+        run: |
+          set -e
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/5LhvTZEKwI" -o bank-extra-1.js
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/UqUoAwAqCz" -o bank-wrong-add5.js
+          test $(wc -c < bank-extra-1.js) -gt 7000
+          test $(wc -c < bank-wrong-add5.js) -gt 2000
+          grep -q 'bank-wrong-add5.js' bank-extra-1.js
+          grep -q '沉锚效应' bank-wrong-add5.js
+      - name: commit
+        run: |
+          git config user.name "hakhdj"
+          git config user.email "hakhdj@users.noreply.github.com"
+          git add bank-extra-1.js bank-wrong-add5.js
+          git commit -m "add definition-judgement wrong question (anchor effect)"
+          git push
