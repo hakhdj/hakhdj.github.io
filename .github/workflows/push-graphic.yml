@@ -15,7 +15,7 @@ jobs:
           set -e
           curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/bYORDGbQgI" -o index.html
           curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/Uxl14GWRrv" -o bank-extra-1.js
-          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/Uh6b2UAoYD" -o bank-wrong-add4.js
+          curl -sL -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/SemxDssa4Q" -o bank-wrong-add4.js
           test $(wc -c < index.html) -gt 50000
           test $(wc -c < bank-wrong-add4.js) -gt 150000
           grep -q 'q-img-wrap' index.html
@@ -26,5 +26,5 @@ jobs:
           git config user.name "hakhdj"
           git config user.email "hakhdj@users.noreply.github.com"
           git add index.html bank-extra-1.js bank-wrong-add4.js
-          git commit -m "fix base64 prefix of graphic question images"
+          git commit -m "rebuild graphic bank: correct image for each question"
           git push
