@@ -1,0 +1,28 @@
+name: push-palace
+on:
+  push:
+    paths:
+      - '.github/workflows/push-palace.yml'
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: fetch
+        run: |
+          set -e
+          for i in 1 2 3 4 5; do
+            curl -sL --retry 5 --retry-all-errors --retry-delay 3 -A "Mozilla/5.0" "https://aka.doubaocdn.com/s/oQmwZUtW7V" -o palace.html && break || sleep 5
+          done
+          ls -l palace.html
+          test $(wc -c < palace.html) -gt 10000
+          grep -q '记忆宫殿' palace.html
+      - name: commit
+        run: |
+          git config user.name "hakhdj"
+          git config user.email "hakhdj@users.noreply.github.com"
+          git add palace.html
+          git commit -m "add memory palace page"
+          git push
