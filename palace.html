@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>记忆宫殿 · 行测 + 辅导员</title>
+<style>
+  :root{--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f4f6f8;--brand:#4f46e5;--ok:#059669;--warn:#d97706;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65}
+  .wrap{max-width:720px;margin:0 auto;background:#fff;min-height:100vh;padding:18px 16px 60px}
+  h1{font-size:20px;margin:6px 0 2px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:14px}
+  .steps{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+  .steps b{color:var(--brand)}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .no{width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:var(--brand);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .place{font-weight:700;font-size:16px}
+  .tag{font-size:11px;color:#fff;background:#64748b;border-radius:999px;padding:1px 8px;margin-left:auto;white-space:nowrap}
+  .pic{background:#fff7ed;border:1px dashed #fdba74;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+  .pic b{color:#c2410c}
+  ul{margin:6px 0 0;padding-left:20px;font-size:14px}
+  li{margin:4px 0}
+  .q{background:#f8fafc;border-left:3px solid var(--brand);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px;cursor:pointer}
+  .q .ans{display:none;color:var(--ok);font-weight:600;margin-top:6px}
+  .q.open .ans{display:block}
+  .tips{font-size:13px;color:var(--sub);margin-top:6px}
+  footer{margin-top:18px;font-size:13px;color:var(--sub);border-top:1px dashed var(--line);padding-top:12px}
+  .k{background:#eef2ff;color:#3730a3;border-radius:4px;padding:0 4px;font-weight:600}
+  .red{color:#dc2626;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>记忆宫殿 · 一间屋子十个站</h1>
+  <div class="sub">行测必背 + 辅导员必背 ｜ 一条固定路线，反复走，越走越快</div>
+
+  <div class="steps">
+    <b>用法三步：</b>① 先在脑里把这十个位置<b>按顺序</b>走一遍（门→鞋柜→衣帽钩→茶几→沙发→电视柜→书架→餐桌→冰箱→阳台）。<br>
+    ② 每站只记一个字/一个画面，<b>顺着画面把内容"喊"出来</b>，卡住就看本站清单，不许死读。<br>
+    ③ 走一遍只要 4 分钟：<b>现在 → 1 小时后 → 睡前 → 明早 → 第 7 天</b>。哪站最卡，那站就回题库刷对应板块。
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">1</div><div class="place">门锁（门口）</div><div class="tag">行测·资料分析</div></div>
+    <div class="pic">画面：门上没锁，装了一台<b>体重秤</b>。每次开门先上秤称"基期"，再按红色"增长"按钮，秤面同时跳出三个数字。</div>
+    <ul>
+      <li>基期量 = 现期量 ÷ (1 + 增长率)</li>
+      <li>增长量 = 现期 − 基期 = 基期 × 增长率</li>
+      <li>增长率 = 增长量 ÷ 基期量</li>
+      <li>比重 = 部分 ÷ 整体；<b>两期比重比大小：部分增速快于整体 → 比重上升</b></li>
+      <li>百分点 = 两个百分数<b>相减</b>（不是相除）</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：2025 年 GDP 1200 亿，同比增长 20%，2024 年是多少？<div class="ans">1200 ÷ 1.2 = 1000 亿（这就是"上秤称基期"）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">2</div><div class="place">鞋柜</div><div class="tag">行测·数量关系</div></div>
+    <div class="pic">画面：鞋柜里只放<b>三双鞋</b>——橡胶雨靴（工程）、跑鞋（行程）、皮鞋（利润），每双鞋里塞着一张公式便签；鞋柜门内侧画着两棵树（栽树）。</div>
+    <ul>
+      <li>工程：总量 = 效率 × 时间；<b>赋总量为最小公倍数</b></li>
+      <li>行程：相向 = 速度和；追及 = 速度差</li>
+      <li>利润：售价 = 成本 ×(1+利润率)；折后价 = 标价 × 折扣</li>
+      <li>栽树：两端都栽，棵数 = 间隔数 + 1；<b>两侧要 ×2</b></li>
+      <li>容斥：A∪B = A + B − A∩B</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：5 人排一排，甲乙必须相邻，几种排法？<div class="ans">捆绑：4! × 2 = 48 种</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">3</div><div class="place">衣帽钩</div><div class="tag">行测·判断逻辑</div></div>
+    <div class="pic">画面：钩上挂着两件外套，一件印"<b>只有</b>"，一件印"<b>如果</b>"。穿"只有"那件的人必须<b>倒着走</b>（后推前）。</div>
+    <ul>
+      <li>只有 A 才 B：<span class="k">B → A</span>（后推前）</li>
+      <li>如果 A 就 B：<span class="k">A → B</span>（前推后）</li>
+      <li>逆否等价：A→B 等价于 <b>¬B→¬A</b>；<span class="red">否前、肯后都推不出</span></li>
+      <li>三段论：结论只能由"所有 + 所有"或"所有 + 有些"接出，两个"有些"接不出</li>
+      <li>真假话：先找矛盾，再假设法；"只有一个说真话"从链条两端试</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：「只有加强人才建设，企业才能创新发展」能推出什么？<div class="ans">创新发展 → 加强人才建设（后推前；不创新 ≠ 不搞人才建设）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">4</div><div class="place">客厅茶几</div><div class="tag">行测·言语</div></div>
+    <div class="pic">画面：茶几上一杯水同时<b>冒热气又结冰</b>——"因此/所以"是热气（因果），"但/然而"是冰块（转折）。</div>
+    <ul>
+      <li>逻辑填空四看：搭配、语义轻重、感情色彩、<b>并列/转折提示词</b></li>
+      <li>病句五查：成分残缺、搭配不当、语序不当、重复赘余、句式杂糅</li>
+      <li>主旨概括：<b>转折/因果词后面那句才是重点</b></li>
+      <li>语句排序：先定首句（背景、定义），再抓代词与关联词配对</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：一道主旨题里"但是"后面只有一句，重点在哪？<div class="ans">就在"但是"后面那句；前面全是铺垫，不选</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">5</div><div class="place">沙发</div><div class="tag">常识·选官制度</div></div>
+    <div class="pic">画面：沙发上坐着<b>四代人</b>：贵族（世官）→ 举孝廉的孝子（察举）→ 门阀子弟（九品中正）→ 进京赶考的考生，手里举着"<b>解元</b>"牌子。</div>
+    <ul>
+      <li>世官制（先秦）→ 察举制（汉，孝廉）→ 九品中正制（魏晋，"上品无寒门，下品无士族"）→ 科举制（隋唐）</li>
+      <li>科举正式形成标志：隋炀帝设进士科；1905 年废除</li>
+      <li>明清乡试第一 = <b>解元</b>；会试第一 = 会元；殿试第一 = 状元</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：「上品无寒门，下品无士族」说的是哪种制度？<div class="ans">九品中正制（魏晋）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">6</div><div class="place">电视柜</div><div class="tag">常识·制度与战役</div></div>
+    <div class="pic">画面：电视里"三省开会"——中书拿笔<b>写</b>，门下拿红笔<b>划</b>，尚书拿着文件<b>去干</b>；换台跳出"军机处"三个大字（皇权到顶），再换台是韩信在河边<b>背水</b>。</div>
+    <ul>
+      <li>三省六部：中书<b>决策</b>、门下<b>审核</b>、尚书<b>执行</b>；六部＝吏户礼兵刑工</li>
+      <li>军机处（清雍正）＝君主专制<b>达到顶峰</b></li>
+      <li>盛世：文景之治（西汉）、光武中兴（东汉）、贞观之治（唐太宗）、开元盛世（唐玄宗）</li>
+      <li>以少胜多：巨鹿、官渡、赤壁、淝水；<b>背水一战 = 韩信</b></li>
+      <li>边疆：西汉西域都护府（前 60 年，新疆正式归属中央）；元朝澎湖巡检司管台湾</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：唐朝三省里负责"审核政令"的是？<div class="ans">门下省（中书出、门下审、尚书行）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">7</div><div class="place">书架</div><div class="tag">辅导员·教育家精神</div></div>
+    <div class="pic">画面：书架上立着<b>六本厚书</b>，书脊就是六句话；最上面压着一张书签写着"<b>四个引路人</b>"。</div>
+    <ul>
+      <li>六条：心有大我、至诚报国（理想信念）／言为士则、行为世范（道德情操）／启智润心、因材施教（育人智慧）／勤学笃行、求是创新（躬耕态度）／乐教爱生、甘于奉献（仁爱之心）／胸怀天下、以文化人（弘道追求）</li>
+      <li>四个引路人：锤炼品格、学习知识、创新思维、<b>奉献祖国</b></li>
+      <li>大先生：关爱学生、因材施教，"经师"与"人师"相统一</li>
+      <li>核心素养：三大方面（文化基础／自主发展／社会参与）＋ 六要素（人文底蕴、科学精神、学会学习、健康生活、责任担当、实践创新）</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：「启智润心、因材施教」对应六条里的哪一条？<div class="ans">育人智慧（第三条）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">8</div><div class="place">餐桌</div><div class="tag">辅导员·惩戒教育</div></div>
+    <div class="pic">画面：桌上摆着一把<b>永远不打人</b>的戒尺，尺身刻着"教育性"三个字；桌下压着红黄绿<b>三张牌</b>（一般／较重／严重）。</div>
+    <ul>
+      <li>首要原则：<b>教育性</b>；配套：公平公正、合理适度、关注个体差异、加强心理健康教育</li>
+      <li>分级管理 = <b>过罚相当</b>（一般／较重／严重）</li>
+      <li>红线：体罚、变相体罚、侮辱人格——任何情形都不能碰</li>
+      <li>惩戒 ≠ 心理辅导，两者是两条腿，不能互相替代</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：学生屡次违纪，老师罚站一节课并当众辱骂，错在哪？<div class="ans">越过分级与限度（不合理适度），且侮辱人格属红线</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">9</div><div class="place">冰箱</div><div class="tag">辅导员·欺凌七步</div></div>
+    <div class="pic">画面：冰箱门上贴着<b>七张便利贴</b>，第一张最大的写着"<b>立即制止</b>"；冷藏室里冻着一盘"监控录像"（证据）。</div>
+    <ul>
+      <li>七步：立即制止 → 收集证据（含监控等电子证据）→ 按程序上报并记录 → 安抚受害学生 → 与双方家长沟通 → 教育施暴者 → 建立长期预防机制</li>
+      <li>大忌：<b>公开点名</b>、当众对质（二次伤害）</li>
+      <li>证据目的：保证信息准确，为后续调查处理打基础</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：接到学生被欺凌的报告，第一步做什么？<div class="ans">立即制止（先止损，再取证上报）</div></div>
+  </div>
+
+  <div class="card">
+    <div class="head"><div class="no">10</div><div class="place">阳台</div><div class="tag">辅导员·教育热词</div></div>
+    <div class="pic">画面：晾衣杆上晾着<b>六件衣服</b>，风一吹就晃：内卷的"卷"、轮岗的"转"、15 分钟的"钟"、数字化的"云"、新课改的"学"、家校社的"桥"。</div>
+    <ul>
+      <li>教育内卷：投入增加、收益不增的零和竞争；破法 = <b>评价改革 + 资源均衡</b></li>
+      <li>教师轮岗：目的是<b>师资均衡、促进公平</b>；难点在配套（待遇、交通、评价）</li>
+      <li>课间 15 分钟：<b>北京</b> 2024 年 8 月起推行；"课间圈养"根因 = 安全责任无限化 + 分数至上</li>
+      <li>教育数字化：<b>技术 × 教育</b>融合，技术不替代教师</li>
+      <li>新课改：从"教"走向"学"；评价多元、过程、发展（自评、互评、成长记录袋）</li>
+      <li>家校社协同：学校主导、家庭尽责、社会支持</li>
+    </ul>
+    <div class="q" onclick="this.classList.toggle('open')">自测：把课间从 10 分钟延到 15 分钟，是哪个城市先做？<div class="ans">北京（2024 年 8 月，市教委印发文件）</div></div>
+  </div>
+
+  <footer>
+    <b>复习节奏（和你的错题本一致）：</b>现在走一遍 → 1 小时后 → 睡前 → 明早 → 第 7 天 → 之后按错题本的 60 天周期。<br>
+    哪一站卡壳，就去刷题小程序里对应板块（资料/数量/判断/言语/常识/辅导员），把它刷成"熟题"再回来走这一站。
+  </footer>
+</div>
+<script>
+document.querySelectorAll('.q').forEach(function(el){el.title='点一下看答案';});
+</script>
+</body>
+</html>
