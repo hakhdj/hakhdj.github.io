@@ -1,0 +1,29 @@
+name: xmas-sync
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 拉取圣诞树页面
+        run: |
+          mkdir -p xmas
+          curl -fL --retry 3 --retry-delay 3 -o xmas/index.html "https://filebin.net/xmasy1798120306/index.html"
+          ls -l xmas/index.html
+          head -c 100 xmas/index.html
+
+      - name: 提交
+        run: |
+          git config user.name "xmas-bot"
+          git config user.email "xmas-bot@users.noreply.github.com"
+          git add xmas/index.html
+          git commit -m "chore: 新增圣诞树页面 /xmas/" || echo "nothing to commit"
+          git push
