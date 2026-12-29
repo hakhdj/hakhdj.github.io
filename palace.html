@@ -49,6 +49,19 @@
   .btn{margin-top:10px;width:100%;padding:9px;border-radius:10px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-weight:600;font-size:14px;cursor:pointer}
   .btn.pass{background:var(--ok);border-color:var(--ok);color:#fff}
   .note{font-size:12px;color:var(--warn);margin-top:8px}
+
+  .scenebox{border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;margin-bottom:14px;background:linear-gradient(180deg,#f8fafc,#fff)}
+  .scenehead{display:flex;align-items:center;gap:8px;font-size:13.5px}
+  .scenehead .now{margin-left:auto;color:var(--sub);font-size:12px}
+  .mini{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:8px;padding:3px 9px;font-size:12px;cursor:pointer}
+  .mini.on{background:var(--brand);color:#fff}
+  .scene{display:block;width:100%;height:auto;touch-action:manipulation;margin-top:4px}
+  .scenetip{font-size:11.5px;color:var(--sub);margin-top:2px}
+  .st{cursor:pointer}
+  .st .top{transition:.18s}
+  .st:hover .top{filter:brightness(1.14)}
+  .dash{stroke-dasharray:6 6;animation:flow 1.6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-24}}
   footer{margin-top:14px;font-size:12.5px;color:var(--sub);border-top:1px dashed var(--line);padding-top:10px}
 </style>
 </head>
@@ -63,6 +76,14 @@
   </div>
 
   <div id="pane-a">
+    <div class="scenebox">
+      <div class="scenehead"><b>2.5D 房间</b>
+        <button class="mini" id="playA">▶ 走一遍</button>
+        <span class="now" id="nowA">站在：门锁</span>
+      </div>
+      <svg id="sceneA" class="scene" viewBox="0 0 1 1"></svg>
+      <div class="scenetip">点房间里任意物件，直接跳到那一站的清单 ↓</div>
+    </div>
     <div class="steps">
       <b>走法：</b>门锁 → 鞋柜 → 衣帽钩 → 茶几 → 沙发 → 电视柜。每站只回忆一个画面，顺着画面把要点"喊"出来，卡住再看清单。
     </div>
@@ -142,6 +163,14 @@
   </div>
 
   <div id="pane-b" class="hide">
+    <div class="scenebox">
+      <div class="scenehead"><b>2.5D 教室</b>
+        <button class="mini" id="playB">▶ 走一遍</button>
+        <span class="now" id="nowB">站在：门牌</span>
+      </div>
+      <svg id="sceneB" class="scene" viewBox="0 0 1 1"></svg>
+      <div class="scenetip">五个关卡用五种颜色；点物件跳到那一站，点「走一遍」沿路线巡览</div>
+    </div>
     <div class="steps">
       <b>教室路线：</b>门牌 → 讲台 → 黑板 → 走廊 → 第一排课桌 → 窗台 → 多媒体屏幕 → 家长接待椅 → 公告栏 → 储物柜。<br>
       <b>过关规则：</b>一关两站，两站都能"看画面说出清单"，再点开「过关自测」5 问，全部答得上就按"标记过关"。五关全过＝辅导员背诵通关。
@@ -297,6 +326,153 @@ function render(){
   document.getElementById('ptxt').innerText='已过 '+done+' / '+LV.length+' 关';
 }
 render();
+
+/* ================= 2.5D 等距房间 ================= */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  var K=26;            // 每格像素
+  var ROOM=8;          // 房间 8×8
+  function P(a,b,z){ return [(a-b)*K, (a+b)*K*0.5-(z||0)]; }
+  function el(tag,attr,parent){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attr) e.setAttribute(k,attr[k]);
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function pts(arr){ return arr.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1);}).join(' '); }
+
+  var COLOR={single:'#6366f1',two:'#0ea5e9',three:'#10b981',four:'#f59e0b',five:'#ef4444'};
+
+  function build(svgId, nowId, btnId, stations, jump){
+    var svg=document.getElementById(svgId);
+    if(!svg) return;
+    svg.innerHTML='';
+    var WALL=44, minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+    function grow(p){ if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0]; if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1]; }
+
+    var c00=P(0,0,0), c10=P(ROOM,0,0), c11=P(ROOM,ROOM,0), c01=P(0,ROOM,0);
+    [c00,c10,c11,c01].forEach(grow);
+
+    // 地板
+    el('polygon',{points:pts([c00,c10,c11,c01]),fill:'#fbfcfe',stroke:'#e2e8f0','stroke-width':1.2},svg);
+    // 网格
+    for(var i=1;i<ROOM;i++){
+      el('polyline',{points:pts([P(i,0,0),P(i,ROOM,0)]),stroke:'#eef2f7','stroke-width':1},svg);
+      el('polyline',{points:pts([P(0,i,0),P(ROOM,i,0)]),stroke:'#eef2f7','stroke-width':1},svg);
+    }
+    // 背墙（两片）
+    var wA=[P(0,0,0),P(0,ROOM,0),P(0,ROOM,WALL),P(0,0,WALL)];
+    var wB=[P(0,0,0),P(ROOM,0,0),P(ROOM,0,WALL),P(0,0,WALL)];
+    [wA,wB].forEach(function(w){ w.forEach(grow); el('polygon',{points:pts(w),fill:'#f1f5f9',stroke:'#e2e8f0','stroke-width':1,'fill-opacity':0.9},svg); });
+
+    // 路径（虚线流动）
+    var pathPts=stations.map(function(st){ var c=P(st.a+st.s/2, st.b+st.s/2, 0); return c; });
+    el('polyline',{points:pts(pathPts),fill:'none',stroke:'#c7d2fe','stroke-width':2.5,'stroke-linejoin':'round',class:'dash'},svg);
+
+    // 物件（按远近排序绘制，近的后画，避免互相压盖）
+    var drawList=stations.slice().sort(function(x,y){ return (x.a+x.b)-(y.a+y.b); });
+    var LVN=['①','②','③','④','⑤'];
+    drawList.forEach(function(st){
+      var col=st.color||'#6366f1', sz=st.s, hh=st.h;
+      var p00=P(st.a,st.b,0), p10=P(st.a+sz,st.b,0), p11=P(st.a+sz,st.b+sz,0), p01=P(st.a,st.b+sz,0);
+      var t00=P(st.a,st.b,hh), t10=P(st.a+sz,st.b,hh), t11=P(st.a+sz,st.b+sz,hh), t01=P(st.a,st.b+sz,hh);
+      [p00,p10,p11,p01,t00,t10,t11,t01].forEach(grow);
+
+      var g=el('g',{class:'st'},svg);
+      // 影子
+      el('polygon',{points:pts([p00,p10,p11,p01]),fill:'#0f172a','fill-opacity':0.06,transform:'translate(2,3)'},g);
+      // 左面（b+ 侧）
+      el('polygon',{points:pts([t01,t11,p11,p01]),fill:col,'fill-opacity':0.55,stroke:col,'stroke-width':0.8},g);
+      // 右面（a+ 侧）
+      el('polygon',{points:pts([t10,t11,p11,p10]),fill:col,'fill-opacity':0.38,stroke:col,'stroke-width':0.8},g);
+      // 顶面
+      el('polygon',{class:'top',points:pts([t00,t10,t11,t01]),fill:col,'fill-opacity':0.92,stroke:'#fff','stroke-width':1.2},g);
+
+      // 标签：放在盒子顶面正上方，避免被前排挡住
+      var tc=P(st.a+sz/2, st.b+sz/2, hh);
+      var tx=el('text',{x:tc[0], y:tc[1]-5, 'text-anchor':'middle','font-size':9.5,fill:'#334155','font-weight':600,'paint-order':'stroke',stroke:'#fff','stroke-width':3,'stroke-linejoin':'round'},g);
+      tx.textContent=(st.lv? LVN[st.lv-1]+' ':'')+st.name;
+
+      g.style.cursor='pointer';
+      g.addEventListener('click', function(){ jump(st); });
+    });
+
+    // 行走小人
+    var walker=el('g',{opacity:0},svg);
+    el('circle',{cx:0,cy:-9,r:3.2,fill:'#111827'},walker);          // 头
+    el('path',{d:'M-2.6,-5 L2.6,-5 L1.8,2 L-1.8,2 Z',fill:'#6366f1'},walker); // 身体
+    var ring=el('circle',{cx:0,cy:0,r:6,fill:'none',stroke:'#6366f1','stroke-width':1.6,opacity:0.5},walker);
+
+    // viewBox
+    var pad=16;
+    svg.setAttribute('viewBox', (minX-pad).toFixed(0)+' '+(minY-pad).toFixed(0)+' '+(maxX-minX+pad*2).toFixed(0)+' '+(maxY-minY+pad*2).toFixed(0));
+
+    // 播放
+    var nowEl=document.getElementById(nowId), btn=document.getElementById(btnId);
+    var seg=0, mt=0, playing=false, lastT=0, hold=0, raf=null;
+    function place(i){ walker.setAttribute('transform','translate('+pathPts[i][0].toFixed(1)+','+pathPts[i][1].toFixed(1)+')'); nowEl.textContent='站在：'+stations[i].name; }
+    function ease(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+    function loop(ts){
+      if(!playing) return;
+      if(!lastT) lastT=ts;
+      var dt=Math.min(64, ts-lastT); lastT=ts;
+      if(hold>0){ hold-=dt; }
+      else if(mt<1){
+        mt=Math.min(1, mt+dt/900);
+        var p0=pathPts[seg], p1=pathPts[seg+1]||pathPts[0];
+        var e=ease(mt);
+        walker.setAttribute('transform','translate('+(p0[0]+(p1[0]-p0[0])*e).toFixed(1)+','+(p0[1]+(p1[1]-p0[1])*e).toFixed(1)+')');
+        if(mt>=1){
+          seg=(seg+1)%pathPts.length; mt=0; hold=620;
+          place(seg);
+        }
+      } else { mt=0; }
+      ring.setAttribute('r', (5+2*Math.sin(ts/220)).toFixed(2));
+      raf=requestAnimationFrame(loop);
+    }
+    btn.addEventListener('click', function(){
+      if(playing){ playing=false; btn.classList.remove('on'); btn.textContent='▶ 继续'; if(raf) cancelAnimationFrame(raf); return; }
+      playing=true; lastT=0; btn.classList.add('on'); btn.textContent='⏸ 暂停';
+      walker.setAttribute('opacity',1);
+      raf=requestAnimationFrame(loop);
+    });
+    place(0);
+  }
+
+  /* --- 行测：6 站 --- */
+  var A=[
+    {name:'门锁',a:7.0,b:0.7,s:1.0,h:26,color:'#6366f1'},
+    {name:'鞋柜',a:6.9,b:3.0,s:1.0,h:16,color:'#6366f1'},
+    {name:'衣帽钩',a:7.0,b:5.2,s:0.9,h:22,color:'#6366f1'},
+    {name:'茶几',a:3.6,b:5.4,s:1.5,h:8,color:'#6366f1'},
+    {name:'沙发',a:1.3,b:6.3,s:1.6,h:12,color:'#6366f1'},
+    {name:'电视柜',a:0.9,b:2.6,s:1.1,h:14,color:'#6366f1'}
+  ];
+  build('sceneA','nowA','playA',A,function(st){
+    var i=A.indexOf(st); var cards=document.querySelectorAll('#pane-a .card');
+    if(cards[i]) cards[i].scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  /* --- 辅导员：10 站 / 5 关 --- */
+  var BCOL=['#6366f1','#0ea5e9','#10b981','#f59e0b','#ef4444'];
+  var raw=[
+    [1,'门牌',0.6,0.6,0.9,20],[1,'讲台',3.6,1.2,1.6,9],
+    [2,'黑板',0.9,2.4,1.5,24],[2,'走廊',0.5,5.0,0.9,5],
+    [3,'第一排课桌',2.9,4.7,1.5,9],[3,'窗台',6.8,3.6,0.8,14],
+    [4,'多媒体屏幕',5.3,0.9,1.4,24],[4,'家长接待椅',6.8,6.9,0.9,10],
+    [5,'公告栏',0.6,7.3,0.8,22],[5,'储物柜',4.1,7.1,1.2,16]
+  ];
+  var B=raw.map(function(r,i){ return {lv:r[0],name:r[1],a:r[2],b:r[3],s:r[4],h:r[5],color:BCOL[r[0]-1],idx:i}; });
+  build('sceneB','nowB','playB',B,function(st){
+    document.querySelectorAll('.tab')[1].click();
+    var spots=document.querySelectorAll('#lvs .spot');
+    var t=spots[st.idx];
+    if(t){
+      var lvEl=t.closest('.lv'); if(lvEl) lvEl.classList.add('on');
+      t.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  });
+})();
 </script>
 </body>
 </html>
